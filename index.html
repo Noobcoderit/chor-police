@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>চোর পুলিশ ডাকাত বাবু (অনলাইন)</title>
+<link href="https://fonts.googleapis.com/css2?family=Atma:wght@500;700&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d3a6e;--red:#c8372d;--paper:#f6f9ff;--line:#cfdcf2;--mute:#5d6f93;--ok:#1f7a4d;--kraft:#d9b98a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.5 "Hind Siliguri",sans-serif;
+background:var(--paper) repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);
+border-left:2px solid var(--red);padding:16px 16px 40px 22px;padding-top:max(16px,env(safe-area-inset-top))}
+main{max-width:460px;margin:0 auto}
+h1{font:700 30px/1.2 Atma,"Hind Siliguri",sans-serif;margin:4px 0 2px}
+p.sub{margin:0 0 14px;color:var(--mute)}
+input{width:100%;font:inherit;padding:11px 12px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);margin:0 0 10px}
+button{font:600 17px "Hind Siliguri",sans-serif;padding:11px 16px;border:2px solid var(--ink);border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;width:100%;margin:0 0 10px}
+button.alt{background:#fff;color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.st{min-height:3.2em;margin:0 0 10px;padding:4px 10px;border-left:4px solid var(--red);background:#fff}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px;padding:12px;border:2px dashed var(--ink);border-radius:10px;background:rgba(255,255,255,.6)}
+.slot{transition:transform .6s ease}
+.gather .slot{transform:translate(calc(var(--sx) * (50% + 6px) + var(--jx,0px)),calc(var(--sy) * (50% + 6px) + var(--jy,0px))) rotate(var(--rot,0deg))}
+.card{position:relative;width:100%;aspect-ratio:1/1.1;padding:0;margin:0;border:2px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;cursor:default;font:inherit;color:var(--ink)}
+.card.back{background:var(--kraft) repeating-linear-gradient(45deg,transparent 0 8px,rgba(0,0,0,.05) 8px 9px);font:700 22px/1.2 Atma,sans-serif}
+.card.front{background:#fff;animation:pop .45s}
+@keyframes pop{from{transform:rotateY(90deg)}to{transform:none}}
+.card.pick{outline:3px dashed var(--red);outline-offset:3px;cursor:pointer}
+.card.hit{outline:3px solid var(--red);outline-offset:3px}
+.card.me{border-color:var(--red)}
+.o{display:flex;flex-direction:column;align-items:center;gap:2px}
+.role{font:700 34px/1.1 Atma,sans-serif}
+.o small{color:var(--mute);font-size:15px}
+.o b{font-size:18px}
+.tag{font-size:13px;color:var(--red);font-weight:600}
+.r-babu{color:#a8710a}.r-police{color:#1d3a6e}.r-dakat{color:#8a2d8a}.r-chor{color:var(--red)}
+.win{color:var(--ok);font-weight:600}.lose{color:var(--red);font-weight:600}
+.rules{color:var(--mute);font-size:15px;margin-top:16px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}
+.bar b{font:700 21px Atma,sans-serif}
+button.sm{width:auto;margin:0;padding:5px 16px}
+.sheet{max-height:150px;overflow:auto;margin:0 0 10px;border:2px solid var(--ink);background:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}
+.sheet th{position:sticky;top:0;background:var(--ink);color:#fff;padding:5px 6px;font-weight:600;font-size:14px}
+.sheet td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.sheet tr.sum td{font-weight:600;background:#eef3ff}
+.code{font:700 44px/1.1 Atma,sans-serif;letter-spacing:6px;text-align:center;background:#fff;border:2px dashed var(--ink);border-radius:10px;padding:10px;margin:0 0 12px}
+.pl{background:#fff;border:2px solid var(--ink);padding:8px 12px;margin:0 0 8px;display:flex;justify-content:space-between}
+.tot{background:#fff;border:2px solid var(--ink);padding:10px 12px;margin:0 0 10px}
+.tot h3{font:700 20px Atma,sans-serif;margin:0 0 6px}
+.tot .row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
+.tot .row.w{color:var(--ok);font-weight:600}
+.err{color:var(--red);min-height:1.5em;margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){.card.front{animation:none}.slot{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* ===== এখানে নিজের Firebase Realtime Database এর লিংক বসান (শেষে / দেবেন না) ===== */
+const DB = "https://chor-police-8ff09-default-rtdb.asia-southeast1.firebasedatabase.app";
+/* Firebase Rules (টেস্টের জন্য): { "rules": { "cp_rooms": { ".read": true, ".write": true } } } */
+
+const POINTS = { babu: 1000, police: 800, dakat: 600, chor: 500 };
+const NAME = { babu: "বাবু", police: "পুলিশ", dakat: "ডাকাত", chor: "চোর" };
+const app = document.getElementById("app");
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} }, del(k) { try { localStorage.removeItem(k) } catch (e) {} } };
+
+let shT = null, tm = null, lastPh = "", hb = null, showTot = false, seen = {}, acting = false;
+const SX = [1, -1, 1, -1], SY = [1, 1, -1, -1];
+let me = ls.get("cp_id");
+if (!me) { me = "p" + Math.random().toString(36).slice(2, 9); ls.set("cp_id", me); }
+let room = ls.get("cp_room"), myName = ls.get("cp_name") || "", S = null, last = "", timer = null, busy = false;
+
+async function api(path, method, body) {
+  const r = await fetch(`${DB}/cp_rooms/${path}.json`, { method: method || "GET", body: body === undefined ? undefined : JSON.stringify(body) });
+  if (!r.ok) throw new Error("net");
+  return r.json();
+}
+
+function home(err) {
+  clearInterval(timer); clearInterval(hb); S = null; last = "";
+  app.innerHTML = `<h1>চোর পুলিশ ডাকাত বাবু</h1><p class="sub">অনলাইন। চারজন চার ফোনে খেলুন।</p>
+    <input id="nm" maxlength="12" placeholder="আপনার নাম" value="${esc(myName)}">
+    <button id="mk">নতুন রুম খুলুন</button>
+    <input id="cd" inputmode="numeric" maxlength="4" placeholder="বন্ধুর রুম কোড (৪ সংখ্যা)">
+    <button class="alt" id="jn">রুমে ঢুকুন</button>
+    <p class="err" id="er">${err || ""}</p>
+    <p class="rules">পয়েন্ট: বাবু ${POINTS.babu}, পুলিশ ${POINTS.police}, ডাকাত ${POINTS.dakat}, চোর ${POINTS.chor}। প্রতি রাউন্ডে পুলিশকে বলা হবে চোর খুঁজতে নাকি ডাকাত। ঠিক ধরলে ধরা পড়া জন ০ পায়, পুলিশ ${POINTS.police} পায়, বাকিরা নিজের পয়েন্ট পায়। ভুল ধরলে পুলিশ ০ পায়, চোর ও ডাকাত নিজের আসল পয়েন্ট পায়।</p>`;
+  const nm = () => { myName = $("nm").value.trim() || "খেলোয়াড়"; ls.set("cp_name", myName); return myName; };
+  const bad = () => { $("er").textContent = "ইন্টারনেট বা Firebase লিংক ঠিক আছে কিনা দেখুন।"; };
+  $("mk").onclick = async () => {
+    nm();
+    try {
+      for (let k = 0; k < 5; k++) {
+        const c = String(Math.floor(1000 + Math.random() * 9000));
+        if (await api(c)) continue;
+        await api(c, "PUT", { host: me, phase: "lobby", round: 0, players: { [me]: { n: myName, t: Date.now(), ping: Date.now() } } });
+        return enter(c);
+      }
+    } catch (e) { bad(); }
+  };
+  $("jn").onclick = async () => {
+    nm(); const c = $("cd").value.trim();
+    try {
+      const d = await api(c);
+      if (!d) return ($("er").textContent = "এই কোডে কোনো রুম নেই।");
+      const p = d.players || {};
+      if (!p[me]) {
+        if (d.phase !== "lobby") return ($("er").textContent = "খেলা শুরু হয়ে গেছে।");
+        if (Object.keys(p).length >= 4) return ($("er").textContent = "রুম ভর্তি।");
+        await api(`${c}/players/${me}`, "PUT", { n: myName, t: Date.now(), ping: Date.now() });
+      }
+      enter(c);
+    } catch (e) { bad(); }
+  };
+}
+
+function enter(c) {
+  room = c; ls.set("cp_room", c); last = ""; seen = {};
+  clearInterval(timer); clearInterval(hb);
+  poll(); timer = setInterval(poll, 1200);
+  hb = setInterval(() => { if (room && S && S.players && S.players[me]) api(`${room}/players/${me}/ping`, "PUT", Date.now()).catch(() => {}); }, 5000);
+}
+function exitRoom(msg) { clearInterval(timer); clearInterval(hb); ls.del("cp_room"); room = null; home(msg); }
+async function leave() {
+  try { if (room && S && S.players && S.players[me]) await dropPlayer(me); } catch (e) {}
+  exitRoom();
+}
+async function dropPlayer(id) {
+  const p = { ...S.players }, nm = p[id] ? p[id].n : "কেউ";
+  delete p[id];
+  const ids = Object.keys(p).sort((a, b) => p[a].t - p[b].t);
+  if (!ids.length) return api(room, "DELETE");
+  const host = p[S.host] ? S.host : ids[0];
+  if (S.phase === "lobby") return api(room, "PATCH", { ["players/" + id]: null, host });
+  return api(room, "PATCH", { ["players/" + id]: null, host, phase: "lobby", round: 0, hist: null, roles: null, order: null, target: null, guess: null, shuffler: null, notice: nm + " খেলা ছেড়ে চলে গেছেন। আবার শুরু করতে ৪ জন লাগবে, নতুন কেউ কোড দিয়ে ঢুকুক।" });
+}
+
+async function poll() {
+  if (busy || !room || acting) return;
+  try {
+    const d = await api(room);
+    if (!d) return exitRoom("রুমটা আর নেই।");
+    if (!d.players || !d.players[me] || !d.players[me].n) return exitRoom("আপনি রুম থেকে বাদ পড়েছেন। আবার ঢুকুন।");
+    S = d;
+    const now = Date.now(), fresh = [], stale = [];
+    for (const [id, v] of Object.entries(d.players)) {
+      if (!v.n) { stale.push(id); continue; }
+      const pg = v.ping || v.t;
+      if (!seen[id] || seen[id].p !== pg) seen[id] = { p: pg, at: now };
+      (id === me || now - seen[id].at < 20000 ? fresh : stale).push(id);
+    }
+    if (stale.length) {
+      fresh.sort((a, b) => d.players[a].t - d.players[b].t);
+      if (fresh[0] === me) {
+        acting = true;
+        try { await dropPlayer(stale[0]); } catch (e) {}
+        acting = false; last = ""; return;
+      }
+    }
+    const pl = {}; for (const [id, v] of Object.entries(d.players)) pl[id] = { n: v.n, t: v.t };
+    const k = JSON.stringify({ ...d, players: pl });
+    if (k === last) return;
+    last = k; render();
+  } catch (e) { acting = false; }
+}
+async function write(patch) {
+  busy = true;
+  try { await api(room, "PATCH", patch); } catch (e) {}
+  busy = false; last = ""; poll();
+}
+
+const plist = () => Object.entries(S.players || {}).filter(e => e[1].n).sort((a, b) => a[1].t - b[1].t);
+const nameOf = id => (S.players[id] || {}).n || "?";
+const H = () => Object.entries(S.hist || {}).sort((a, b) => a[0].slice(1) - b[0].slice(1)).map(e => e[1]);
+const sumFor = i => H().reduce((a, r) => a + (r[i] || 0), 0);
+
+function render() {
+  if (S.phase === "lobby") return lobby();
+  clearInterval(shT); clearTimeout(tm);
+  const ord = S.order, hist = H(), isHost = S.host === me;
+  const shf = S.phase === "shuffling", nxt = ord[(S.round || 0) % 4];
+  const res = S.phase === "result", R = S.roles || {};
+  const ids = ord, role = id => R[id];
+  const babu = ids.find(i => role(i) === "babu"), police = ids.find(i => role(i) === "police");
+  const target = S.target, tId = ids.find(i => role(i) === target);
+  const canPick = S.phase === "play" && me === police;
+  const back = lastPh === "shuffling" && !shf;
+  lastPh = S.phase;
+  const sheet = hist.length
+    ? `<table><tr><th>রাউন্ড</th>${ids.map(i => `<th>${esc(nameOf(i))}</th>`).join("")}</tr>` +
+      hist.map((r, k) => `<tr><td>${k + 1}</td>${ids.map((_, x) => `<td>${r[x] || 0}</td>`).join("")}</tr>`).join("") +
+      `<tr class="sum"><td>মোট</td>${ids.map((_, x) => `<td>${sumFor(x)}</td>`).join("")}</tr></table>`
+    : `<table><tr><td style="padding:10px;color:var(--mute)">এখনো কোনো রাউন্ড হয়নি</td></tr></table>`;
+  const cards = ids.map((id, x) => {
+    const r = role(id), up = !!r && !shf && (res || r === "babu" || r === "police" || id === me);
+    const mine = id === me ? " me" : "";
+    if (!up) {
+      const pk = canPick && (r === "dakat" || r === "chor") ? " pick" : "";
+      return `<div class="slot" style="--sx:${SX[x]};--sy:${SY[x]}"><button class="card back${pk}${mine}" data-id="${id}"><div class="o">${shf ? "" : esc(nameOf(id))}</div></button></div>`;
+    }
+    const pts = res ? `<b>+${S.hist["r" + S.round][x] || 0}</b>` : `<b>${POINTS[r]}</b>`;
+    return `<div class="slot" style="--sx:${SX[x]};--sy:${SY[x]}"><button class="card front${mine}${res && S.guess === id ? " hit" : ""}"><div class="o"><span class="role r-${r}">${NAME[r]}</span><small>${esc(nameOf(id))}</small>${id === me ? '<span class="tag">আপনি</span>' : ""}${pts}</div></button></div>`;
+  }).join("");
+  let st;
+  const who = nxt === me ? "এবার <b>আপনি</b> কাগজ সাফল করবেন।" : `এবার <b>${esc(nameOf(nxt))}</b> কাগজ সাফল করবেন।`;
+  if (shf) st = `<b>${esc(nameOf(S.shuffler))}</b> কাগজ সাফল করছেন…`;
+  else if (!S.round || S.phase === "ready") st = "সবাই রেডি। " + who;
+  else if (res) {
+    const ok = S.guess === tId;
+    st = `<b>${esc(nameOf(police))}</b> ধরেছে <b>${esc(nameOf(S.guess))}</b> কে। <span class="${ok ? "win" : "lose"}">${ok ? "ঠিক ধরেছে!" : "ভুল ধরেছে! আসল " + NAME[target] + " " + esc(nameOf(tId)) + "।"}</span><br>${who}`;
+  } else st = `<b>${esc(nameOf(babu))}</b> বাবু, <b>${esc(nameOf(police))}</b> পুলিশ।<br>` + (canPick ? `আপনি পুলিশ। ${NAME[target]} কে? ঢাকা দুইটা কাগজের একটা ছুঁয়ে ধরুন।` : `${esc(nameOf(police))} ${NAME[target]} খুঁজছে…`);
+  const showBtn = (nxt === me || isHost) && (S.phase === "ready" || res);
+  app.innerHTML = `<h1>চোর পুলিশ ডাকাত বাবু</h1>
+    <div class="bar"><b>স্কোর শিট</b><span class="tag">রুম ${esc(room)}</span><button class="alt sm" id="tb">টোটাল</button></div>
+    <div class="sheet" id="sheet">${sheet}</div>${showTot ? totalHtml(ids, hist.length) : ""}<div class="st">${st}</div>
+    <div class="board${shf || back ? " gather" : ""}">${cards}</div>
+    ${showBtn ? `<button id="act">${nxt === me ? "কাগজ সাফল করুন" : "হোস্ট হিসেবে সাফল করুন"}</button>` : ""}
+    <button class="alt" id="lv">রুম ছাড়ুন</button>`;
+  const sh = $("sheet"); sh.scrollTop = sh.scrollHeight;
+  $("lv").onclick = leave;
+  $("tb").onclick = () => { showTot = !showTot; render(); };
+  if (showBtn) $("act").onclick = shuffle;
+  if (back) requestAnimationFrame(() => requestAnimationFrame(() => { const b = document.querySelector(".board"); if (b) b.classList.remove("gather"); }));
+  if (shf) {
+    const jit = () => document.querySelectorAll(".slot").forEach(e => {
+      e.style.setProperty("--rot", (Math.random() * 170 - 85) + "deg");
+      e.style.setProperty("--jx", (Math.random() * 56 - 28) + "px");
+      e.style.setProperty("--jy", (Math.random() * 56 - 28) + "px");
+    });
+    jit(); shT = setInterval(jit, 150);
+    const rd = S.round;
+    tm = setTimeout(() => { if (S && S.phase === "shuffling" && S.round === rd) write({ phase: "play" }); }, S.shuffler === me ? 2400 : isHost ? 7000 : 1e9);
+  }
+  if (canPick) document.querySelectorAll(".card.pick").forEach(b => b.onclick = () => guess(b.dataset.id));
+}
+
+function totalHtml(ids, n) {
+  const tot = ids.map((_, x) => sumFor(x)), order = ids.map((_, x) => x).sort((a, b) => tot[b] - tot[a]);
+  return `<div class="tot"><h3>টোটাল স্কোর${n ? " (" + n + " রাউন্ড)" : ""}</h3>` + order.map((x, k) => { const w = n && tot[x] === tot[order[0]]; return `<div class="row ${w ? "w" : ""}"><span>${k + 1}. ${esc(nameOf(ids[x]))}${w ? " (সবার আগে)" : ""}</span><b>${tot[x]}</b></div>`; }).join("") + "</div>";
+}
+
+function lobby() {
+  const p = plist(), isHost = S.host === me;
+  app.innerHTML = `<h1>চোর পুলিশ ডাকাত বাবু</h1><p class="sub">বন্ধুদের এই কোডটা দিন</p>${S.notice ? `<p class="err">${esc(S.notice)}</p>` : ""}
+    <div class="code">${esc(room)}</div>
+    ${p.map(([id, v]) => `<div class="pl"><span>${esc(v.n)}${id === me ? " (আপনি)" : ""}</span><span>${id === S.host ? "হোস্ট" : ""}</span></div>`).join("")}
+    <p class="sub">${p.length}/৪ জন এসেছে</p>
+    ${isHost ? `<button id="st" ${p.length < 4 ? "disabled" : ""}>খেলা শুরু</button>` : `<p class="sub">হোস্ট শুরু করার অপেক্ষা…</p>`}
+    <button class="alt" id="lv">রুম ছাড়ুন</button>`;
+  $("lv").onclick = leave;
+  if (isHost) $("st").onclick = () => write({ phase: "ready", order: p.map(x => x[0]), round: 0, hist: null, notice: null });
+}
+
+function shuffle() {
+  const r = ["babu", "police", "dakat", "chor"];
+  for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+  const roles = {}; S.order.forEach((id, i) => roles[id] = r[i]);
+  write({ phase: "shuffling", shuffler: me, round: (S.round || 0) + 1, roles, target: Math.random() < 0.5 ? "chor" : "dakat", guess: null });
+}
+
+function guess(g) {
+  const R = S.roles, ids = S.order, pts = [0, 0, 0, 0];
+  const tId = ids.find(i => R[i] === S.target);
+  ids.forEach((id, x) => { pts[x] = POINTS[R[id]]; });
+  if (g === tId) pts[ids.indexOf(g)] = 0; else pts[ids.indexOf(ids.find(i => R[i] === "police"))] = 0;
+  write({ phase: "result", guess: g, ["hist/r" + S.round]: pts });
+}
+
+if (room) enter(room); else home();
+</script>
+</body>
+</html>
